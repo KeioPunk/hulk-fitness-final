@@ -1,0 +1,14 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Lubame ligipääsu ainult 'workouts' kollektsioonile
+    match /workouts/{workoutId} {
+      // Kasutaja saab lugeda ja kirjutada AINULT siis, kui:
+      // 1. Ta on sisse logitud (request.auth != null)
+      // 2. See andmetükk kuulub talle (userId klapib tema UID-ga)
+      allow create: if request.auth != null;
+      allow read, update, delete: if request.auth != null && request.auth.uid == resource.data.userId;
+    }
+  }
+}
